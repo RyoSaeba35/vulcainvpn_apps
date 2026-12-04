@@ -6,7 +6,8 @@ import '../colors.dart';
 import '../widgets/auth_ui.dart';
 import '../l10n/auth_strings.dart';
 
-/// Android subscription screen (Google Play Billing).
+/// Subscription screen: Google Play Billing on Android, App Store on iOS.
+/// Store-specific texts come from AuthStrings (`<key>Apple` on iOS).
 /// Pops with `true` once the backend has activated the subscription.
 class PaywallScreen extends StatefulWidget {
   const PaywallScreen({super.key});
@@ -114,7 +115,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       _infoMessage = AuthStrings.of(context).checkingPurchases;
     });
     await _billing.restore();
-    // If nothing is found, Google Play sends no event: stop the spinner
+    // If nothing is found, the store sends no event: stop the spinner
     await Future.delayed(const Duration(seconds: 6));
     if (!mounted || !_isBusy) return;
     setState(() {
@@ -218,7 +219,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   ),
                   const SizedBox(height: 8),
 
-                  // Subscription terms (required by Google Play)
+                  // Subscription terms (required by Google Play, and by
+                  // Apple: App Review 3.1.2 and Schedule 2 of the DPLA)
                   Text(
                     s.subscriptionTerms,
                     textAlign: TextAlign.center,

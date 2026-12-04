@@ -1330,9 +1330,10 @@ class _VpnHomePageState extends State<VpnHomePage> with WidgetsBindingObserver {
   }
 
   /// Android: Google Play subscription screen (Play Billing policy).
+  /// iOS: App Store subscription screen (App Review 3.1.1, no web links).
   /// Windows/macOS: the website, as before.
   Future<void> _openRenewal({String websiteUrl = 'https://www.vulcainvpn.com/dashboard'}) async {
-    if (Platform.isAndroid) {
+    if (Platform.isAndroid || Platform.isIOS) {
       await Navigator.push<bool>(
         context,
         MaterialPageRoute(builder: (_) => const PaywallScreen()),

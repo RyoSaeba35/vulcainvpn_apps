@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/widgets.dart';
 import 'translations/auth_en_fr.dart';
 import 'translations/nl.dart';
@@ -43,6 +44,14 @@ class AuthStrings {
 
   /// Text for [key] in the current language, English if missing
   String _t(String key) => _maps[lang]?[key] ?? authEn[key] ?? key;
+
+  /// Apple platforms must not mention Google Play (App Review 2.3.10):
+  /// use the `<key>Apple` variant there when it exists.
+  static bool get _apple => Platform.isIOS || Platform.isMacOS;
+  String _store(String key) {
+    if (!_apple) return _t(key);
+    return _maps[lang]?['${key}Apple'] ?? authEn['${key}Apple'] ?? _t(key);
+  }
 
   // ── Language picker ──────────────────────────────────────────────────────
   String get languageLabel => _t('languageLabel');
@@ -118,7 +127,7 @@ class AuthStrings {
   String get deleteBullet2 =>
       _t('deleteBullet2');
   String get deleteBullet3 => _t('deleteBullet3');
-  String get deletePlayNote => _t('deletePlayNote');
+  String get deletePlayNote => _store('deletePlayNote');
   String get confirmWithPassword => _t('confirmWithPassword');
   String get iUnderstand => _t('iUnderstand');
   String get deletePermanently => _t('deletePermanently');
@@ -132,9 +141,9 @@ class AuthStrings {
   String get premiumSubtitle =>
       _t('premiumSubtitle');
   String get featureUnlimited => _t('featureUnlimited');
-  String get featureDevices => _t('featureDevices');
+  String get featureDevices => _store('featureDevices');
   String get featureNoLogs => _t('featureNoLogs');
-  String get featureCancel => _t('featureCancel');
+  String get featureCancel => _store('featureCancel');
   String get noPlans => _t('noPlans');
   String get subscribe => _t('subscribe');
   String get soldOut => _t('soldOut');
@@ -142,9 +151,9 @@ class AuthStrings {
   String get tryAgain => _t('tryAgain');
   String get restorePurchases => _t('restorePurchases');
   String get checkingPurchases =>
-      _t('checkingPurchases');
-  String get noPurchaseFound => _t('noPurchaseFound');
-  String couldNotOpenPlay(Object e) => _t('couldNotOpenPlay').replaceAll('{e}', '$e');
+      _store('checkingPurchases');
+  String get noPurchaseFound => _store('noPurchaseFound');
+  String couldNotOpenPlay(Object e) => _store('couldNotOpenPlay').replaceAll('{e}', '$e');
   String get bestValue => _t('bestValue');
   String get weekly => _t('weekly');
   String get monthly => _t('monthly');
@@ -152,14 +161,14 @@ class AuthStrings {
   String get perWeek => _t('perWeek');
   String get perMonth => _t('perMonth');
   String get perYear => _t('perYear');
-  String get subscriptionTerms => _t('subscriptionTerms');
+  String get subscriptionTerms => _store('subscriptionTerms');
   String get playUnavailable =>
-      _t('playUnavailable');
+      _store('playUnavailable');
   String get couldNotLoadPlans => _t('couldNotLoadPlans');
-  String playError(Object e) => _t('playError').replaceAll('{e}', '$e');
+  String playError(Object e) => _store('playError').replaceAll('{e}', '$e');
   String get signInAgainRetry =>
       _t('signInAgainRetry');
-  String get paymentPending => _t('paymentPending');
+  String get paymentPending => _store('paymentPending');
   String get purchaseFailed =>
       _t('purchaseFailed');
   String get purchaseCancelled => _t('purchaseCancelled');
@@ -189,8 +198,26 @@ class AuthStrings {
   String get supportThanks => _t('supportThanks');
   // Website link first: apps like Facebook keep only the first link and drop
   // the text, and the site has a proper preview (logo, title, description).
-  String shareMessage(String playUrl, String siteUrl) => _t('shareMessage').replaceAll('{siteUrl}', '$siteUrl').replaceAll('{playUrl}', '$playUrl');
+  String shareMessage(String playUrl, String siteUrl) => _store('shareMessage').replaceAll('{siteUrl}', '$siteUrl').replaceAll('{playUrl}', '$playUrl');
   String get shareSubject => _t('shareSubject');
+  // ── Data disclosure (App Review 5.4, shown before first use on Apple) ─────
+  String get disclosureTitle => _t('disclosureTitle');
+  String get disclosureIntro => _t('disclosureIntro');
+  String get disclosureCollectTitle => _t('disclosureCollectTitle');
+  String get disclosureAccount => _t('disclosureAccount');
+  String get disclosureConnectionLogs => _t('disclosureConnectionLogs');
+  String get disclosureActivity => _t('disclosureActivity');
+  String get disclosureCountry => _t('disclosureCountry');
+  String get disclosureNeverTitle => _t('disclosureNeverTitle');
+  String get disclosureNever => _t('disclosureNever');
+  String get disclosureUseTitle => _t('disclosureUseTitle');
+  String get disclosureUse => _t('disclosureUse');
+  String get disclosureShareTitle => _t('disclosureShareTitle');
+  String get disclosureShare => _t('disclosureShare');
+  String get disclosureAccept => _t('disclosureAccept');
+  String get disclosureReadPolicy => _t('disclosureReadPolicy');
+  String get manageSubscription => _t('manageSubscription');
+
   String get couldNotOpenStore =>
-      _t('couldNotOpenStore');
+      _store('couldNotOpenStore');
 }

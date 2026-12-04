@@ -512,6 +512,7 @@ class _SettingsTabState extends State<SettingsTab> {
     final box = buttonContext.findRenderObject() as RenderBox?;
     await SharePlus.instance.share(
       ShareParams(
+        // iOS: shareMessageApple has only the website link (no Google Play, 2.3.10)
         text: s.shareMessage(_playUrl, _siteUrl),
         subject: s.shareSubject,
         sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,

@@ -5,6 +5,8 @@ import '../../services/api_service.dart';
 import '../../services/auth_service.dart';
 import '../../services/vpn_service_android.dart';
 import '../../services/vpn_service_windows.dart';
+import '../../services/vpn_service_ios.dart';
+import '../../l10n/auth_strings.dart';
 import '../../widgets/info_card.dart';
 import '../../widgets/info_row.dart';
 import '../../l10n/app_localizations.dart';
@@ -137,15 +139,19 @@ class _SubscriptionTabState extends State<SubscriptionTab>
       } else if (Platform.isWindows) {
         await WindowsVpnService().stopVpn();
         print('✅ Windows VPN disconnected (expired subscription)');
+      } else if (Platform.isIOS) {
+        await IosVpnService().stopVpn();
+        print('✅ iOS VPN disconnected (expired subscription)');
       }
     } catch (e) {
       print('❌ Failed to disconnect VPN: $e');
     }
   }
 
-  // Android: Google Play subscription screen. Windows/macOS: website.
+  // Android: Google Play, iOS: App Store (in-app purchase is mandatory on
+  // both, App Review 3.1.1). Windows/macOS: website.
   Future<void> _openRenewalPage() async {
-    if (Platform.isAndroid) {
+    if (Platform.isAndroid || Platform.isIOS) {
       final subscribed = await Navigator.push<bool>(
         context,
         MaterialPageRoute(builder: (_) => const PaywallScreen()),
@@ -163,6 +169,16 @@ class _SubscriptionTabState extends State<SubscriptionTab>
       }
     } catch (e) {
       print('❌ Error launching URL: $e');
+    }
+  }
+
+  // Apple's own subscription page (cancel, change plan)
+  Future<void> _openAppleSubscriptions() async {
+    final url = Uri.parse('https://apps.apple.com/account/subscriptions');
+    try {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    } catch (e) {
+      print('❌ Could not open App Store subscriptions: $e');
     }
   }
 
@@ -246,7 +262,7 @@ class _SubscriptionTabState extends State<SubscriptionTab>
             ),
             const SizedBox(height: 8),
             Text(
-              Platform.isAndroid
+              Platform.isAndroid || Platform.isIOS
                   ? 'Subscribe to protect your connection on up to 3 devices.'
                   : 'Subscribe on vulcainvpn.com, or on the Android app, then pull to refresh.',
               textAlign: TextAlign.center,
@@ -264,6 +280,7 @@ class _SubscriptionTabState extends State<SubscriptionTab>
       return Center(child: Text(loc.noSubscriptionData));
     }
     final isGooglePlay = sub['source'] == 'google_play';
+    final isAppStore = sub['source'] == 'app_store';
     // Free trial, admin gift or free access for everyone
     final freeLabel = loc.freePlanLabel(sub['source'] as String?);
 
@@ -431,8 +448,28 @@ class _SubscriptionTabState extends State<SubscriptionTab>
             ],
           ),
 
-          // Google Play subscriptions are managed (cancelled) in Google Play
-          if (isGooglePlay && !isExpired) ...[
+          // App Store subscriptions are managed (cancelled) in the App Store
+          if (Platform.isIOS && isAppStore && !isExpired) ...[
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _openAppleSubscriptions,
+                icon: const Icon(Icons.open_in_new, color: MyColors.myOrange, size: 18),
+                label: Text(AuthStrings.of(context).manageSubscription,
+                    style: const TextStyle(color: MyColors.myOrange)),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: MyColors.myOrange),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+              ),
+            ),
+          ],
+
+          // Google Play subscriptions are managed (cancelled) in Google Play.
+          // Never shown on iOS: Apple apps must not mention Google Play (2.3.10).
+          if (isGooglePlay && !isExpired && !Platform.isIOS) ...[
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,

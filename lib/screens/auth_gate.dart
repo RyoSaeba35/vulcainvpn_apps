@@ -8,6 +8,7 @@ import '../main.dart';
 import '../services/billing_service.dart';
 import '../colors.dart';
 import 'login_screen.dart';
+import 'data_disclosure_screen.dart';
 import 'vpn_home_page.dart';
 
 class AuthGate extends StatefulWidget {
@@ -20,6 +21,7 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   bool _isLoading = true;
   bool _isLoggedIn = false;
+  bool _needsDisclosure = false; // iOS: data disclosure not accepted yet (5.4)
   String? _sessionResetReason; // Non-null when keystore was wiped unexpectedly
 
   // Email confirmation opened from the email link (Android App Links)
@@ -34,7 +36,7 @@ class _AuthGateState extends State<AuthGate> {
     super.initState();
     _checkAuth();
     DeepLinkService.listen(_onConfirmationLink);
-    // Google Play purchases finished while the app was closed (Android only)
+    // Store purchases finished while the app was closed (Android and iOS)
     BillingService.instance.start();
   }
 
@@ -63,6 +65,7 @@ class _AuthGateState extends State<AuthGate> {
     if (mounted) MyApp.setLocale(context, locale);
     _languageLoaded = true;
 
+    final needsDisclosure = await DataDisclosureScreen.needsToBeShown();
     final loggedIn = await AuthService.isLoggedIn();
     // Read reset reason AFTER isLoggedIn() — it's set inside that call
     final resetReason = await AuthService.getSessionResetReason();
@@ -70,6 +73,7 @@ class _AuthGateState extends State<AuthGate> {
       setState(() {
         _isLoggedIn = loggedIn;
         _sessionResetReason = resetReason;
+        _needsDisclosure = needsDisclosure;
         _isLoading = false;
       });
     }
@@ -145,6 +149,13 @@ class _AuthGateState extends State<AuthGate> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) return _loadingScreen();
+
+    // Before any use of the service, including sign up and purchase
+    if (_needsDisclosure) {
+      return DataDisclosureScreen(
+        onAccepted: () => setState(() => _needsDisclosure = false),
+      );
+    }
 
     if (_isConfirming && !_isLoggedIn) {
       return _loadingScreen(text: AuthStrings.of(context).confirmingEmail);
